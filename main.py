@@ -1,8 +1,11 @@
 import time
 
 import uvicorn
+from urllib.parse import urlsplit
+
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -11,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import health_api, blog_apis, captcha_apis, auth_apis, admin_apis, payment_apis
 from config.settings import settings
-from web.views import home_view, blog_views, contact_view, auth_views, admin_views, profile_views, member_views
+from web.views import home_view, blog_views, contact_view, auth_views, admin_views, profile_views, member_views, seo_views
 
 # Swagger UI and the OpenAPI schema are only published when the APIs are enabled
 main_app = FastAPI(openapi_url="/openapi.json" if settings.CONF_ENABLE_APIS else None)
@@ -43,6 +46,19 @@ async def add_process_time_header(request: Request, call_next):
     process_time = time.perf_counter() - start_time
     response.headers["X-Process-Time"] = str(process_time)
     return response
+
+# CSRF defence in depth: refuse state-changing requests sent from another website
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+@main_app.middleware("http")
+async def check_request_origin(request: Request, call_next):
+    if request.method in UNSAFE_METHODS:
+        origin = request.headers.get("origin")
+        cross_site = request.headers.get("sec-fetch-site") == "cross-site"
+        wrong_origin = origin is not None and urlsplit(origin).netloc != request.headers.get("host")
+        if cross_site or wrong_origin:
+            return PlainTextResponse("Cross-site request refused", status_code=403)
+    return await call_next(request)
 
 # Custom 404 page for the website; APIs keep their JSON errors
 @main_app.exception_handler(StarletteHTTPException)
@@ -79,6 +95,7 @@ def configure_routing():
     main_app.include_router(profile_views.router, tags=["web_views"])
     main_app.include_router(member_views.router, tags=["web_views"])
     main_app.include_router(payment_apis.router, tags=["payments"])
+    main_app.include_router(seo_views.router, tags=["seo"])
 
 if __name__ == '__main__':
     configure()
