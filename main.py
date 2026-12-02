@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import health_api, blog_apis, captcha_apis, auth_apis, admin_apis
 from config.settings import settings
-from web.views import home_view, blog_views, contact_view, auth_views, admin_views
+from web.views import home_view, blog_views, contact_view, auth_views, admin_views, profile_views
 
 # Swagger UI and the OpenAPI schema are only published when the APIs are enabled
 main_app = FastAPI(openapi_url="/openapi.json" if settings.CONF_ENABLE_APIS else None)
@@ -69,6 +69,7 @@ def configure_routing():
     main_app.include_router(captcha_apis.router, tags=["web_views"])
     main_app.include_router(auth_views.router, tags=["web_views"])
     main_app.include_router(admin_views.router, tags=["web_views"])
+    main_app.include_router(profile_views.router, tags=["web_views"])
 
 if __name__ == '__main__':
     configure()

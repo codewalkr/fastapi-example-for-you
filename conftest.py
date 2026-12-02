@@ -45,7 +45,7 @@ def client(engine, tmp_path, monkeypatch):
 
 def make_user(session, email, password="password123", **flags):
     user = User(first_name="Test", last_name="User", email=email, username=email,
-                profile_image="/static/img/profile.jpg",
+                profile_image="/static/img/default_profile.png",
                 hashed_password=get_password_hash_api(password), **flags)
     session.add(user)
     session.commit()

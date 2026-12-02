@@ -14,7 +14,8 @@ def post_id_from(response) -> uuid.UUID:
 def test_new_post_records_its_author(author_client, author, session):
     post_id = post_id_from(create_post(author_client))
     assert session.get(BlogPost, post_id).blogpost_author_id == author.id
-    assert "by Test User" in author_client.get(f"/blog/{post_id}").text
+    page = author_client.get(f"/blog/{post_id}").text
+    assert "by <img" in page and "Test User" in page
 
 def test_other_authors_cannot_edit_or_delete(author_client, session):
     post_id = post_id_from(create_post(author_client))

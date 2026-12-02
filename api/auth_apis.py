@@ -14,7 +14,7 @@ from sqlmodel import Session, delete, select
 
 from config.settings import settings
 from db.db import get_session_db
-from db.schemas.user_schemas import AuthToken, User, UserIn, UserOut
+from db.schemas.user_schemas import AuthToken, User, UserIn, UserOut, UserProfileIn
 
 router = APIRouter()
 
@@ -148,3 +148,14 @@ def login_for_token_api(form_data: Annotated[OAuth2PasswordRequestForm, Depends(
                             detail="Incorrect username or password",
                             headers={"WWW-Authenticate": "Bearer"})
     return Token(access_token=create_access_token_api(user.id), token_type="bearer")
+
+@router.put('/auth/user/{id}/profile', status_code=status.HTTP_200_OK)
+def update_user_profile_api(id: uuid.UUID, data: UserProfileIn, session: Session = Depends(get_session_db)) -> UserOut:
+    user = session.get(User, id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No user found with id {id}.")
+    user.sqlmodel_update(data.model_dump())
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user

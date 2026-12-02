@@ -11,7 +11,8 @@
                      <h1>{{ context.post.title }}</h1>
                      <h2 class="subheading">{{ context.post.teaser }}</h2>
                      <span class="meta">Posted on {{ context.post.created_date.strftime('%d %B %Y') }}{% if context.post.blogpost_author %}
-                         by {{ context.post.blogpost_author.first_name }} {{ context.post.blogpost_author.last_name }}{% endif %}</span>
+                         by <img src="{{ context.post.blogpost_author.profile_image }}" alt="" width="32" height="32" class="img-circle">
+                         {{ context.post.blogpost_author.first_name }} {{ context.post.blogpost_author.last_name }}{% endif %}</span>
                      {% if context.blogpost_owner %}
                      <br>
                      <a href="/blog/update/{{ context.post.id }}" class="btn btn-default">Edit</a>
@@ -39,7 +40,7 @@
                  {% for comment in context.comments %}
                  <article>
                      <p><i>{{ comment.comment }}</i></p>
-                     <h6>Commented on {{ comment.created_date.strftime('%d %B %Y') }}{% if comment.comment_author %}
+                     <h6>{% if comment.comment_author %}<img src="{{ comment.comment_author.profile_image }}" alt="" width="32" height="32" class="img-circle"> {% endif %}Commented on {{ comment.created_date.strftime('%d %B %Y') }}{% if comment.comment_author %}
                          by {{ comment.comment_author.first_name }} {{ comment.comment_author.last_name }}{% endif %}</h6>
                      {% if context.user and comment.comment_author_id == context.user.id %}
                      <form action="/blog/{{ context.post.id }}/comment/{{ comment.id }}/delete" method="post"

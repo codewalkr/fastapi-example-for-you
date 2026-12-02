@@ -25,7 +25,7 @@ class UserIn(SQLModel):
                 "last_name": "Smith",
                 "email": "jsmith@email.com",
                 "username": "jsmith@email.com",
-                "profile_image": "/static/img/profile.jpg",
+                "profile_image": "/static/img/default_profile.png",
                 "is_superuser": True,
                 "is_active": True,
                 "is_author": True,
@@ -49,6 +49,12 @@ class UserOut(SQLModel):
     created_date: datetime.datetime
     blogposts: list[BlogPostOut] = []
     comments: list[CommentOut] = []
+
+# What users can change about themselves
+class UserProfileIn(SQLModel):
+    first_name: str = Field(min_length=1)
+    last_name: str = Field(min_length=1)
+    profile_image: str
 
 # For site administrators changing what a user can do
 class UserUpdate(SQLModel):

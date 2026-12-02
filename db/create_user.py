@@ -29,7 +29,7 @@ def main():
             raise SystemExit(f"A user with the email {args.email} already exists.")
         session.add(User(first_name=args.first_name, last_name=args.last_name,
                          email=args.email, username=args.email,
-                         profile_image="/static/img/profile.jpg",
+                         profile_image="/static/img/default_profile.png",
                          is_author=args.author, is_superuser=args.superuser,
                          hashed_password=get_password_hash_api(password)))
         session.commit()

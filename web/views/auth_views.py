@@ -119,7 +119,7 @@ def register_post_view(*,
 
     # New accounts stay inactive until the email address is verified
     new_user = User(first_name=first_name, last_name=last_name, email=email, username=email,
-                    profile_image="/static/img/profile.jpg", is_active=False,
+                    profile_image="/static/img/default_profile.png", is_active=False,
                     hashed_password=get_password_hash_api(password))
     session.add(new_user)
     session.commit()
