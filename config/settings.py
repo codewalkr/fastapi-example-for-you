@@ -15,5 +15,9 @@ class Settings(BaseSettings):
     CONF_SSL_KEYFILE: str = "mnt/certs/www.exampleforyou.net.key"
     CONF_SSL_CERTFILE: str = "mnt/certs/www.exampleforyou.net.crt"
     CONF_DATABASE_URL: str = "sqlite:///mnt/db/exampleforyou.sqlite3"
+    CONF_ENABLE_APIS: bool = False
+    CONF_MAIN_DOMAIN: str = "https://localhost"
+    CONF_IMAGE_UPLOADS_CONTEXT_PATH: str = "/uploads/"
+    CONF_IMAGE_UPLOADS_FILE_PATH: str = "mnt/uploads/"
 
 settings = Settings()

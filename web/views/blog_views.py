@@ -1,0 +1,95 @@
+import uuid
+
+import markdown
+import nh3
+from fastapi import APIRouter, status, Request, Depends, Form, UploadFile, File
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlmodel import Session
+
+from api.blog_apis import get_blogpost_by_id_api, create_blogpost_api, update_blogpost_api, delete_blogpost_by_id_api
+from db.db import get_session_db
+from db.schemas.blog_schemas import BlogPostIn
+from web.images import save_cover_image
+
+router = APIRouter()
+
+templates = Jinja2Templates('web/templates')
+
+WORDS_PER_MINUTE = 265
+
+def read_time_minutes(text: str) -> int:
+    return max(1, round(len(text.split()) / WORDS_PER_MINUTE))
+
+@router.get('/blog/create', response_class=HTMLResponse, status_code=status.HTTP_200_OK)
+def blogpost_create_get_view(*, request: Request):
+
+    context = {
+        "page": "create"
+    }
+
+    return templates.TemplateResponse(request, 'blog_create.html', {'context': context})
+
+@router.post('/blog/create', response_class=HTMLResponse)
+def blogpost_create_post_view(*,
+                              title: str = Form(...),
+                              teaser: str = Form(...),
+                              content: str = Form(...),
+                              cover_image: UploadFile = File(...),
+                              published: bool = Form(False),
+                              session: Session = Depends(get_session_db)):
+    cover_image_path = save_cover_image(cover_image)
+    new_blogpost = BlogPostIn(title=title, teaser=teaser, content=content,
+                              cover_image=cover_image_path, published=published)
+    post = create_blogpost_api(blogpost_in=new_blogpost, session=session)
+    return RedirectResponse(f'/blog/{post.id}', status_code=status.HTTP_303_SEE_OTHER)
+
+@router.get('/blog/update/{id}', response_class=HTMLResponse, status_code=status.HTTP_200_OK)
+def blogpost_update_get_view(*, id: uuid.UUID, request: Request, session: Session = Depends(get_session_db)):
+
+    post = get_blogpost_by_id_api(id=id, session=session)
+
+    context = {
+        "page": "blog_update",
+        "post": post
+    }
+
+    return templates.TemplateResponse(request, 'blog_update.html', {'context': context})
+
+@router.post('/blog/update/{id}', response_class=HTMLResponse)
+def blogpost_update_post_view(*,
+                              id: uuid.UUID,
+                              title: str = Form(...),
+                              teaser: str = Form(...),
+                              content: str = Form(...),
+                              cover_image: UploadFile | None = File(None),
+                              published: bool = Form(False),
+                              session: Session = Depends(get_session_db)):
+    post = get_blogpost_by_id_api(id=id, session=session)
+    cover_image_path = post.cover_image
+    if cover_image and cover_image.filename:
+        cover_image_path = save_cover_image(cover_image)
+    blogpost_updates = BlogPostIn(title=title, teaser=teaser, content=content,
+                                  cover_image=cover_image_path, published=published)
+    update_blogpost_api(id=id, data=blogpost_updates, session=session)
+    return RedirectResponse(f'/blog/{id}', status_code=status.HTTP_303_SEE_OTHER)
+
+@router.post('/blog/delete/{id}', response_class=HTMLResponse)
+def blogpost_delete_post_view(*, id: uuid.UUID, session: Session = Depends(get_session_db)):
+    delete_blogpost_by_id_api(id=id, session=session)
+    return RedirectResponse('/', status_code=status.HTTP_303_SEE_OTHER)
+
+@router.get('/blog/{id}', response_class=HTMLResponse, status_code=status.HTTP_200_OK)
+def blogpost_get_view(*, id: uuid.UUID, request: Request, session: Session = Depends(get_session_db)):
+
+    post = get_blogpost_by_id_api(id=id, session=session)
+    markdown_content = nh3.clean(markdown.markdown(post.content))
+
+    context = {
+        "page": "blog",
+        "post": post,
+        "markdown": markdown_content,
+        "blogpost_readtime": read_time_minutes(post.content),
+    }
+
+    return templates.TemplateResponse(request, 'blogpost.html', {'context': context})

@@ -3,3 +3,6 @@ pydantic-settings
 pytest
 sqlmodel
 alembic
+markdown
+nh3
+pillow

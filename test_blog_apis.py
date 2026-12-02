@@ -1,27 +1,6 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlmodel import SQLModel, Session, create_engine
-from sqlmodel.pool import StaticPool
-
-from db.db import get_session_db
 from db.schemas.blog_schemas import BlogPostIn
-from main import main_app
 
 EXAMPLE = BlogPostIn.model_json_schema()["example"]
-
-@pytest.fixture
-def client():
-    # A fresh in-memory database for every test
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    SQLModel.metadata.create_all(engine)
-
-    def get_session_override():
-        with Session(engine) as session:
-            yield session
-
-    main_app.dependency_overrides[get_session_db] = get_session_override
-    yield TestClient(main_app)
-    main_app.dependency_overrides.clear()
 
 def test_create_and_read_blogpost(client):
     response = client.post("/api/v1/blog/create", json=EXAMPLE)

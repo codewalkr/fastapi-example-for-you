@@ -24,9 +24,11 @@ idna==3.20
 iniconfig==2.3.1
 Jinja2==3.1.6
 Mako==1.4.3
+Markdown==3.11.4
 markdown-it-py==4.3.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
+nh3==0.3.8
 opentelemetry-api==1.45.3
 opentelemetry-exporter-http-transport==0.66b3
 opentelemetry-exporter-otlp-common==0.66b3
@@ -36,6 +38,7 @@ opentelemetry-proto==1.45.3
 opentelemetry-sdk==1.45.3
 opentelemetry-semantic-conventions==0.66b3
 packaging==26.4
+pillow==13.0.0
 pluggy==1.7.0
 protobuf==7.36.2
 pydantic==2.14.4

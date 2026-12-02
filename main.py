@@ -2,12 +2,20 @@ import time
 
 import uvicorn
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import health_api, blog_apis
 from config.settings import settings
+from web.views import home_view, blog_views
 
-main_app = FastAPI()
+# Swagger UI and the OpenAPI schema are only published when the APIs are enabled
+main_app = FastAPI(openapi_url="/openapi.json" if settings.CONF_ENABLE_APIS else None)
+
+templates = Jinja2Templates('web/templates')
 
 # CORS
 origins = [
@@ -35,12 +43,26 @@ async def add_process_time_header(request: Request, call_next):
     response.headers["X-Process-Time"] = str(process_time)
     return response
 
+# Custom 404 page for the website; APIs keep their JSON errors
+@main_app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code != 404 or request.url.path.startswith(settings.CONF_API_V1_STR):
+        return await http_exception_handler(request, exc)
+    return templates.TemplateResponse(request, "404.html", {"context": {"page": "404"}}, status_code=404)
+
 def configure():
     configure_routing()
 
 def configure_routing():
+    main_app.mount('/static', StaticFiles(directory='web/static'), name='static')
+    main_app.mount(settings.CONF_IMAGE_UPLOADS_CONTEXT_PATH.rstrip('/'),
+                   StaticFiles(directory=settings.CONF_IMAGE_UPLOADS_FILE_PATH, check_dir=False),
+                   name='uploads')
     main_app.include_router(health_api.router, prefix=settings.CONF_API_V1_STR, tags=["health"])
-    main_app.include_router(blog_apis.router, prefix=settings.CONF_API_V1_STR, tags=["blog_apis"])
+    if settings.CONF_ENABLE_APIS:
+        main_app.include_router(blog_apis.router, prefix=settings.CONF_API_V1_STR, tags=["blog_apis"])
+    main_app.include_router(home_view.router, tags=["web_views"])
+    main_app.include_router(blog_views.router, tags=["web_views"])
 
 if __name__ == '__main__':
     configure()

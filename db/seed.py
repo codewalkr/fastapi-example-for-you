@@ -23,7 +23,7 @@ def seed():
             return
         for title, teaser in SAMPLES:
             session.add(BlogPost(title=title, teaser=teaser, content=LOREM,
-                                 cover_image="/static/img/excepteur_sint.jpg", published=True))
+                                 cover_image="/static/img/post-bg.jpg", published=True))
         session.commit()
         print(f"Added {len(SAMPLES)} blog posts.")
 
