@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import EmailStr
 from sqlmodel import Session
 
+from api.auth_apis import is_user
 from api.captcha_apis import create_captcha, verify_captcha
 from config.settings import settings
 from db.db import get_session_db
@@ -22,6 +23,7 @@ def contact_get_view(*, request: Request, session: Session = Depends(get_session
     context = {
         "page": "contact",
         "captcha_id": create_captcha(session).id,
+        "user": is_user(request, session),
     }
 
     return templates.TemplateResponse(request, 'contact_form.html', {'context': context})
@@ -45,6 +47,7 @@ def contact_post_view(*,
             "message": message,
             "captcha_id": create_captcha(session).id,
             "error_message": "The CAPTCHA text didn't match, please try again.",
+            "user": is_user(request, session),
         }
         return templates.TemplateResponse(request, 'contact_form.html', {'context': context},
                                           status_code=status.HTTP_400_BAD_REQUEST)
@@ -59,7 +62,8 @@ def contact_post_view(*,
                       reply_to=[email])
 
     context = {
-        "page": "contact"
+        "page": "contact",
+        "user": is_user(request, session),
     }
 
     return templates.TemplateResponse(request, 'message_sent.html', {'context': context})

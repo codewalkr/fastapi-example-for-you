@@ -1,5 +1,7 @@
 import pathlib
+import secrets
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Project Directories
@@ -28,5 +30,10 @@ class Settings(BaseSettings):
     CONF_MAIL_FROM_NAME: str = "ExampleForYou Website"
     CONF_MAIL_CONTACT_TO: str = "hello@exampleforyou.net"
     CONF_MAIL_DEV_MODE: bool = True
+    # Set CONF_AUTH_SECRET_KEY in .env: the random default changes every restart
+    CONF_AUTH_SECRET_KEY: str = Field(default_factory=lambda: secrets.token_hex(32))
+    CONF_AUTH_ALGORITHM: str = "HS256"
+    CONF_AUTH_EXPIRE_MINUTES: int = 60
+    CONF_AUTH_COOKIE_SECURE: bool = True
 
 settings = Settings()

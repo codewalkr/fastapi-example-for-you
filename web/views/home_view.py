@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session
 
+from api.auth_apis import is_user
 from api.blog_apis import get_blogposts_api
 from db.db import get_session_db
 
@@ -14,10 +15,12 @@ templates = Jinja2Templates('web/templates')
 def home_view(*, request: Request, session: Session = Depends(get_session_db)):
 
     blogposts = get_blogposts_api(limit=3, session=session)
+    current_user = is_user(request, session)
 
     context = {
         "page": "home",
-        "blogposts": blogposts
+        "blogposts": blogposts,
+        "user": current_user
     }
 
     return templates.TemplateResponse(request, 'home.html', {'context': context})

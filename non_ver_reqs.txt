@@ -7,3 +7,5 @@ markdown
 nh3
 pillow
 captcha
+pwdlib[argon2]
+pyjwt

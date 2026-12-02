@@ -41,15 +41,26 @@
             <!-- Collect the nav links, forms, and other content for toggling -->
             <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
                 <ul class="nav navbar-nav navbar-right">
-                    <li>
+                    <li{% if context.page == 'home' %} class="active"{% endif %}>
                         <a href="/">Home</a>
                     </li>
-                    <li>
-                        <a href="/blog/create">Create</a>
-                    </li>
-                    <li>
+                    <li{% if context.page == 'contact' %} class="active"{% endif %}>
                         <a href="/contact">Contact</a>
                     </li>
+                    {% if context.user %}
+                    {% if context.user.is_author %}
+                    <li{% if context.page == 'create' %} class="active"{% endif %}>
+                        <a href="/blog/create">Create</a>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <a href="/auth/logout">Logout</a>
+                    </li>
+                    {% else %}
+                    <li{% if context.page == 'login' %} class="active"{% endif %}>
+                        <a href="/auth/login">Login</a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
             <!-- /.navbar-collapse -->

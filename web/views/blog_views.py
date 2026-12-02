@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session
 
+from api.auth_apis import is_user
 from api.blog_apis import get_blogpost_by_id_api, create_blogpost_api, update_blogpost_api, delete_blogpost_by_id_api
 from db.db import get_session_db
 from db.schemas.blog_schemas import BlogPostIn
@@ -22,22 +23,35 @@ def read_time_minutes(text: str) -> int:
     return max(1, round(len(text.split()) / WORDS_PER_MINUTE))
 
 @router.get('/blog/create', response_class=HTMLResponse, status_code=status.HTTP_200_OK)
-def blogpost_create_get_view(*, request: Request):
+def blogpost_create_get_view(*, request: Request, session: Session = Depends(get_session_db)):
+
+    current_user = is_user(request, session)
+    if current_user is None:
+        return RedirectResponse(url='/auth/login', status_code=status.HTTP_303_SEE_OTHER)
+    if not current_user.is_author:
+        return RedirectResponse(url='/', status_code=status.HTTP_303_SEE_OTHER)
 
     context = {
-        "page": "create"
+        "page": "create",
+        "user": current_user
     }
 
     return templates.TemplateResponse(request, 'blog_create.html', {'context': context})
 
 @router.post('/blog/create', response_class=HTMLResponse)
 def blogpost_create_post_view(*,
+                              request: Request,
                               title: str = Form(...),
                               teaser: str = Form(...),
                               content: str = Form(...),
                               cover_image: UploadFile = File(...),
                               published: bool = Form(False),
                               session: Session = Depends(get_session_db)):
+    current_user = is_user(request, session)
+    if current_user is None:
+        return RedirectResponse(url='/auth/login', status_code=status.HTTP_303_SEE_OTHER)
+    if not current_user.is_author:
+        return RedirectResponse(url='/', status_code=status.HTTP_303_SEE_OTHER)
     cover_image_path = save_cover_image(cover_image)
     new_blogpost = BlogPostIn(title=title, teaser=teaser, content=content,
                               cover_image=cover_image_path, published=published)
@@ -47,11 +61,18 @@ def blogpost_create_post_view(*,
 @router.get('/blog/update/{id}', response_class=HTMLResponse, status_code=status.HTTP_200_OK)
 def blogpost_update_get_view(*, id: uuid.UUID, request: Request, session: Session = Depends(get_session_db)):
 
+    current_user = is_user(request, session)
+    if current_user is None:
+        return RedirectResponse(url='/auth/login', status_code=status.HTTP_303_SEE_OTHER)
+    if not current_user.is_author:
+        return RedirectResponse(url='/', status_code=status.HTTP_303_SEE_OTHER)
+
     post = get_blogpost_by_id_api(id=id, session=session)
 
     context = {
         "page": "blog_update",
-        "post": post
+        "post": post,
+        "user": current_user
     }
 
     return templates.TemplateResponse(request, 'blog_update.html', {'context': context})
@@ -59,12 +80,18 @@ def blogpost_update_get_view(*, id: uuid.UUID, request: Request, session: Sessio
 @router.post('/blog/update/{id}', response_class=HTMLResponse)
 def blogpost_update_post_view(*,
                               id: uuid.UUID,
+                              request: Request,
                               title: str = Form(...),
                               teaser: str = Form(...),
                               content: str = Form(...),
                               cover_image: UploadFile | None = File(None),
                               published: bool = Form(False),
                               session: Session = Depends(get_session_db)):
+    current_user = is_user(request, session)
+    if current_user is None:
+        return RedirectResponse(url='/auth/login', status_code=status.HTTP_303_SEE_OTHER)
+    if not current_user.is_author:
+        return RedirectResponse(url='/', status_code=status.HTTP_303_SEE_OTHER)
     post = get_blogpost_by_id_api(id=id, session=session)
     cover_image_path = post.cover_image
     if cover_image and cover_image.filename:
@@ -75,7 +102,12 @@ def blogpost_update_post_view(*,
     return RedirectResponse(f'/blog/{id}', status_code=status.HTTP_303_SEE_OTHER)
 
 @router.post('/blog/delete/{id}', response_class=HTMLResponse)
-def blogpost_delete_post_view(*, id: uuid.UUID, session: Session = Depends(get_session_db)):
+def blogpost_delete_post_view(*, id: uuid.UUID, request: Request, session: Session = Depends(get_session_db)):
+    current_user = is_user(request, session)
+    if current_user is None:
+        return RedirectResponse(url='/auth/login', status_code=status.HTTP_303_SEE_OTHER)
+    if not current_user.is_author:
+        return RedirectResponse(url='/', status_code=status.HTTP_303_SEE_OTHER)
     delete_blogpost_by_id_api(id=id, session=session)
     return RedirectResponse('/', status_code=status.HTTP_303_SEE_OTHER)
 
@@ -90,6 +122,7 @@ def blogpost_get_view(*, id: uuid.UUID, request: Request, session: Session = Dep
         "post": post,
         "markdown": markdown_content,
         "blogpost_readtime": read_time_minutes(post.content),
+        "user": is_user(request, session),
     }
 
     return templates.TemplateResponse(request, 'blogpost.html', {'context': context})

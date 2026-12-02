@@ -1,0 +1,65 @@
+import uuid
+import datetime
+
+from pydantic import ConfigDict, EmailStr
+from sqlmodel import SQLModel, Field
+
+class UserIn(SQLModel):
+    first_name: str
+    last_name: str
+    email: EmailStr
+    username: EmailStr
+    profile_image: str
+    is_superuser: bool = False
+    is_active: bool = True
+    is_author: bool = False
+    is_member: bool = False
+    password: str = Field(min_length=8)
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "first_name": "John",
+                "last_name": "Smith",
+                "email": "jsmith@email.com",
+                "username": "jsmith@email.com",
+                "profile_image": "/static/img/profile.jpg",
+                "is_superuser": True,
+                "is_active": True,
+                "is_author": True,
+                "is_member": False,
+                "password": "changeme",
+            }
+        }
+    )
+
+class UserOut(SQLModel):
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+    email: EmailStr
+    username: EmailStr
+    profile_image: str
+    is_superuser: bool
+    is_active: bool
+    is_author: bool
+    is_member: bool
+    created_date: datetime.datetime
+
+# SQLModel Database Schemas
+class User(SQLModel, table=True):
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True)
+    first_name: str
+    last_name: str
+    email: EmailStr = Field(unique=True, index=True)
+    username: EmailStr = Field(unique=True, index=True)
+    profile_image: str
+    is_superuser: bool = False
+    is_active: bool = True
+    is_author: bool = False
+    is_member: bool = False
+    hashed_password: str
+    created_date: datetime.datetime = Field(
+        default_factory=lambda: datetime.datetime.now(datetime.UTC))
