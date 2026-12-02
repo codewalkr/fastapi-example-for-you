@@ -54,8 +54,12 @@ python -m db.create_user admin@example.com Ada Admin --author --superuser
 
 Run the tests with `pytest`.
 
+## Licence
+
+The code is available under the [MIT licence](LICENSE).
+
 ## Third-party assets
 
 `web/static` includes the [Clean Blog](https://github.com/StartBootstrap/startbootstrap-clean-blog)
 theme by Start Bootstrap (MIT, see `web/static/LICENSE-clean-blog`), with Bootstrap, Font Awesome
-and jQuery, and [EasyMDE](https://github.com/Ionaru/easy-markdown-editor) (MIT).
+and jQuery, and [EasyMDE](https://github.com/Ionaru/easy-markdown-editor) (MIT). They keep their own licences.
