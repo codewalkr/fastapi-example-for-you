@@ -19,5 +19,14 @@ class Settings(BaseSettings):
     CONF_MAIN_DOMAIN: str = "https://localhost"
     CONF_IMAGE_UPLOADS_CONTEXT_PATH: str = "/uploads/"
     CONF_IMAGE_UPLOADS_FILE_PATH: str = "mnt/uploads/"
+    CONF_MAIL_USERNAME: str = ""
+    CONF_MAIL_PASSWORD: str = ""
+    CONF_MAIL_SERVER: str = "smtp.example.com"
+    CONF_MAIL_PORT: int = 587
+    CONF_MAIL_STARTTLS: bool = True
+    CONF_MAIL_FROM: str = "noreply@exampleforyou.net"
+    CONF_MAIL_FROM_NAME: str = "ExampleForYou Website"
+    CONF_MAIL_CONTACT_TO: str = "hello@exampleforyou.net"
+    CONF_MAIL_DEV_MODE: bool = True
 
 settings = Settings()

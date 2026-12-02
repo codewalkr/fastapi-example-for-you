@@ -8,9 +8,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from api import health_api, blog_apis
+from api import health_api, blog_apis, captcha_apis
 from config.settings import settings
-from web.views import home_view, blog_views
+from web.views import home_view, blog_views, contact_view
 
 # Swagger UI and the OpenAPI schema are only published when the APIs are enabled
 main_app = FastAPI(openapi_url="/openapi.json" if settings.CONF_ENABLE_APIS else None)
@@ -63,6 +63,8 @@ def configure_routing():
         main_app.include_router(blog_apis.router, prefix=settings.CONF_API_V1_STR, tags=["blog_apis"])
     main_app.include_router(home_view.router, tags=["web_views"])
     main_app.include_router(blog_views.router, tags=["web_views"])
+    main_app.include_router(contact_view.router, tags=["web_views"])
+    main_app.include_router(captcha_apis.router, tags=["web_views"])
 
 if __name__ == '__main__':
     configure()

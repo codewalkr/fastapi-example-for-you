@@ -6,3 +6,4 @@ alembic
 markdown
 nh3
 pillow
+captcha
