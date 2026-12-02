@@ -35,5 +35,9 @@ class Settings(BaseSettings):
     CONF_AUTH_ALGORITHM: str = "HS256"
     CONF_AUTH_EXPIRE_MINUTES: int = 60
     CONF_AUTH_COOKIE_SECURE: bool = True
+    CONF_STRIPE_SECRET_KEY: str = ""
+    CONF_STRIPE_PRICE: str = ""
+    CONF_STRIPE_WEBHOOK_SECRET: str = ""
+    CONF_STRIPE_API_BASE: str = "https://api.stripe.com"
 
 settings = Settings()
