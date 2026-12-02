@@ -46,6 +46,8 @@ opentelemetry-semantic-conventions==0.66b3
 packaging==26.4
 pillow==13.0.0
 pluggy==1.7.0
+prometheus-fastapi-instrumentator==8.1.0
+prometheus_client==0.26.0
 protobuf==7.36.2
 pwdlib==0.4.2
 pycparser==3.12

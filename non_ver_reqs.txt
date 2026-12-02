@@ -10,3 +10,4 @@ captcha
 pwdlib[argon2]
 pyjwt
 stripe
+prometheus-fastapi-instrumentator

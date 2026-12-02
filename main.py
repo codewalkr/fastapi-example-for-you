@@ -6,6 +6,7 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import health_api, blog_apis, captcha_apis, auth_apis, admin_apis, payment_apis
@@ -51,7 +52,13 @@ async def custom_http_exception_handler(request: Request, exc: StarletteHTTPExce
     return templates.TemplateResponse(request, "404.html", {"context": {"page": "404"}}, status_code=404)
 
 def configure():
+    prometheus_metrics()
     configure_routing()
+
+def prometheus_metrics():
+    # Request counts and durations for every route, published at /metrics
+    Instrumentator(excluded_handlers=["/metrics"]).instrument(main_app).expose(
+        main_app, include_in_schema=False, should_gzip=True)
 
 def configure_routing():
     main_app.mount('/static', StaticFiles(directory='web/static'), name='static')
@@ -80,6 +87,7 @@ if __name__ == '__main__':
                 port=settings.CONF_MAIN_APP_PORT,
                 log_level=settings.CONF_DEBUG_LEVEL,
                 ssl_keyfile=settings.CONF_SSL_KEYFILE,
-                ssl_certfile=settings.CONF_SSL_CERTFILE)
+                ssl_certfile=settings.CONF_SSL_CERTFILE,
+                log_config="logging.conf")
 else:
     configure()
