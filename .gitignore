@@ -67,3 +67,6 @@ venv.bak/
 cython_debug/
 .idea/
 mnt
+
+# OpenShift secrets
+openshift/secrets.env

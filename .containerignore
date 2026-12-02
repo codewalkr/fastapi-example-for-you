@@ -1,0 +1,11 @@
+# Keep the image small, and secrets and local data out of it
+.git
+.env
+*.env
+venv/
+mnt/
+**/__pycache__/
+.pytest_cache/
+test_*.py
+conftest.py
+openshift/
