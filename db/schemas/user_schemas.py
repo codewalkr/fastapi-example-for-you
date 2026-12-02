@@ -50,6 +50,13 @@ class UserOut(SQLModel):
     blogposts: list[BlogPostOut] = []
     comments: list[CommentOut] = []
 
+# For site administrators changing what a user can do
+class UserUpdate(SQLModel):
+    is_superuser: bool
+    is_active: bool
+    is_author: bool
+    is_member: bool
+
 # SQLModel Database Schemas
 class User(SQLModel, table=True):
     id: uuid.UUID = Field(

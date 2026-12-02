@@ -1,0 +1,12 @@
+{% extends "admin/_base.html" %}
+
+{% block content %}
+<h2>Dashboard</h2>
+<hr>
+<div class="admin-cards">
+    <a class="admin-card" href="/admin/users"><div class="number">{{ context.counts.users }}</div>Users</a>
+    <a class="admin-card" href="/admin/blogposts"><div class="number">{{ context.counts.blogposts }}</div>Blog posts</a>
+    <a class="admin-card" href="/admin/comments"><div class="number">{{ context.counts.comments }}</div>Comments</a>
+    <a class="admin-card" href="/admin/comments"><div class="number">{{ context.counts.comments_pending }}</div>Comments awaiting approval</a>
+</div>
+{% endblock %}
