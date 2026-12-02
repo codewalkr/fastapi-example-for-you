@@ -69,3 +69,13 @@ class User(SQLModel, table=True):
         default_factory=lambda: datetime.datetime.now(datetime.UTC))
     blogposts: list[BlogPost] = Relationship(back_populates="blogpost_author")
     comments: list[Comment] = Relationship(back_populates="comment_author")
+
+# Single-use tokens for email verification and password reset links
+class AuthToken(SQLModel, table=True):
+    id: uuid.UUID = Field(
+        default_factory=uuid.uuid4,
+        primary_key=True)
+    token_hash: str = Field(unique=True, index=True)
+    purpose: str  # "verify_email" or "reset_password"
+    user_id: uuid.UUID = Field(foreign_key="user.id", ondelete="CASCADE")
+    expires: datetime.datetime

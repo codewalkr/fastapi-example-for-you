@@ -9,7 +9,7 @@ from sqlmodel import SQLModel  # NEW
 from config.settings import settings  # NEW
 from db.schemas.blog_schemas import BlogPost, Comment  # NEW
 from db.schemas.captcha_schemas import Captcha
-from db.schemas.user_schemas import User
+from db.schemas.user_schemas import AuthToken, User
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,4 +1,6 @@
 import datetime
+import hashlib
+import secrets
 import uuid
 from typing import Annotated
 
@@ -8,11 +10,11 @@ from fastapi.security import OAuth2PasswordRequestForm
 from jwt.exceptions import InvalidTokenError
 from pwdlib import PasswordHash
 from pydantic import BaseModel
-from sqlmodel import Session, select
+from sqlmodel import Session, delete, select
 
 from config.settings import settings
 from db.db import get_session_db
-from db.schemas.user_schemas import User, UserIn, UserOut
+from db.schemas.user_schemas import AuthToken, User, UserIn, UserOut
 
 router = APIRouter()
 
@@ -81,6 +83,42 @@ def is_user(request: Request, session: Session) -> User | None:
     user = session.get(User, user_id)
     if not user or not user.is_active:
         return None
+    return user
+
+def get_user_by_email_api(email: str, session: Session) -> User | None:
+    return session.exec(select(User).where(User.email == email)).first()
+
+def set_user_password_api(user: User, password: str, session: Session) -> None:
+    user.hashed_password = get_password_hash_api(password)
+    session.add(user)
+    session.commit()
+
+# Single-use tokens for links sent by email
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def create_auth_token_api(user_id: uuid.UUID, purpose: str, lifetime: datetime.timedelta,
+                          session: Session) -> str:
+    """Create a token for a link, replacing any earlier one. Returns the token itself;
+    only its hash is stored, so the database alone can't be used to follow the link."""
+    now = datetime.datetime.now(datetime.UTC)
+    session.exec(delete(AuthToken).where(AuthToken.expires < now))
+    session.exec(delete(AuthToken).where(AuthToken.user_id == user_id, AuthToken.purpose == purpose))
+    token = secrets.token_urlsafe(32)
+    session.add(AuthToken(token_hash=hash_token(token), purpose=purpose, user_id=user_id, expires=now + lifetime))
+    session.commit()
+    return token
+
+def check_auth_token_api(token: str, purpose: str, session: Session, use: bool = False) -> User | None:
+    """The user a valid, unexpired token belongs to, or None. With use=True the token is deleted."""
+    query = select(AuthToken).where(AuthToken.token_hash == hash_token(token), AuthToken.purpose == purpose)
+    auth_token = session.exec(query).first()
+    if not auth_token or auth_token.expires < datetime.datetime.now(datetime.UTC):
+        return None
+    user = session.get(User, auth_token.user_id)
+    if use:
+        session.delete(auth_token)
+        session.commit()
     return user
 
 # APIs
