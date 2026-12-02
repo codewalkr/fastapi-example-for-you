@@ -1,0 +1,18 @@
+import pathlib
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Project Directories
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+
+    CONF_API_V1_STR: str = "/api/v1"
+    CONF_MAIN_APP_HOST: str = "0.0.0.0"
+    CONF_MAIN_APP_PORT: int = 8000
+    CONF_DEBUG_LEVEL: str = "debug"
+    CONF_SSL_KEYFILE: str = "mnt/certs/www.exampleforyou.net.key"
+    CONF_SSL_CERTFILE: str = "mnt/certs/www.exampleforyou.net.crt"
+
+settings = Settings()
