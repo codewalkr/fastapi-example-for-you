@@ -14,5 +14,6 @@ class Settings(BaseSettings):
     CONF_DEBUG_LEVEL: str = "debug"
     CONF_SSL_KEYFILE: str = "mnt/certs/www.exampleforyou.net.key"
     CONF_SSL_CERTFILE: str = "mnt/certs/www.exampleforyou.net.crt"
+    CONF_DATABASE_URL: str = "sqlite:///mnt/db/exampleforyou.sqlite3"
 
 settings = Settings()
