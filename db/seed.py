@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 
 from db.db import engine
 from db.schemas.blog_schemas import BlogPost
+import db.schemas.user_schemas  # noqa: F401  (loads User, which BlogPost's relationships refer to)
 
 LOREM = ("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut "
          "labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris "

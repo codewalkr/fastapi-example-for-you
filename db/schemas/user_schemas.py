@@ -2,7 +2,9 @@ import uuid
 import datetime
 
 from pydantic import ConfigDict, EmailStr
-from sqlmodel import SQLModel, Field
+from sqlmodel import SQLModel, Field, Relationship
+
+from db.schemas.blog_schemas import BlogPost, BlogPostOut, Comment, CommentOut
 
 class UserIn(SQLModel):
     first_name: str
@@ -45,6 +47,8 @@ class UserOut(SQLModel):
     is_author: bool
     is_member: bool
     created_date: datetime.datetime
+    blogposts: list[BlogPostOut] = []
+    comments: list[CommentOut] = []
 
 # SQLModel Database Schemas
 class User(SQLModel, table=True):
@@ -63,3 +67,5 @@ class User(SQLModel, table=True):
     hashed_password: str
     created_date: datetime.datetime = Field(
         default_factory=lambda: datetime.datetime.now(datetime.UTC))
+    blogposts: list[BlogPost] = Relationship(back_populates="blogpost_author")
+    comments: list[Comment] = Relationship(back_populates="comment_author")

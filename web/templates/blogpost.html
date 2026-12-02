@@ -10,8 +10,9 @@
                  <div class="post-heading">
                      <h1>{{ context.post.title }}</h1>
                      <h2 class="subheading">{{ context.post.teaser }}</h2>
-                     <span class="meta">Posted on {{ context.post.created_date.strftime('%d %B %Y') }}</span>
-                     {% if context.user and context.user.is_author %}
+                     <span class="meta">Posted on {{ context.post.created_date.strftime('%d %B %Y') }}{% if context.post.blogpost_author %}
+                         by {{ context.post.blogpost_author.first_name }} {{ context.post.blogpost_author.last_name }}{% endif %}</span>
+                     {% if context.blogpost_owner %}
                      <br>
                      <a href="/blog/update/{{ context.post.id }}" class="btn btn-default">Edit</a>
                      <form action="/blog/delete/{{ context.post.id }}" method="post" style="display: inline"
@@ -32,6 +33,43 @@
              <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
                  <small>{{ context.blogpost_readtime }} min read</small>
                  {{ context.markdown|safe }}
+
+                 <hr>
+                 <h4>Comments</h4>
+                 {% for comment in context.comments %}
+                 <article>
+                     <p><i>{{ comment.comment }}</i></p>
+                     <h6>Commented on {{ comment.created_date.strftime('%d %B %Y') }}{% if comment.comment_author %}
+                         by {{ comment.comment_author.first_name }} {{ comment.comment_author.last_name }}{% endif %}</h6>
+                     {% if context.user and comment.comment_author_id == context.user.id %}
+                     <form action="/blog/{{ context.post.id }}/comment/{{ comment.id }}/delete" method="post"
+                           onsubmit="return confirm('Are you sure?')">
+                         <button type="submit" class="btn-sm btn-danger">Delete</button>
+                     </form>
+                     {% endif %}
+                 </article>
+                 {% else %}
+                 <p>No comments yet.</p>
+                 {% endfor %}
+
+                 {% if context.user %}
+                 <hr>
+                 <p><strong>Leave a comment:</strong></p>
+                 <form action="/blog/{{ context.post.id }}/comment" method="post">
+                     <div class="row control-group">
+                         <div class="form-group col-xs-12 floating-label-form-group controls">
+                             <label>Comment</label>
+                             <textarea class="form-control" placeholder="Comment" id="comment" name="comment"
+                                       rows="3" maxlength="2000" required></textarea>
+                         </div>
+                     </div>
+                     <br>
+                     <button type="submit" class="btn btn-default">Submit</button>
+                 </form>
+                 <p><small>Comments appear once they've been approved.</small></p>
+                 {% else %}
+                 <p><a href="/auth/login">Log in</a> to leave a comment.</p>
+                 {% endif %}
              </div>
          </div>
      </div>

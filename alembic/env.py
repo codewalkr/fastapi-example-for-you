@@ -7,7 +7,7 @@ from alembic import context
 from sqlmodel import SQLModel  # NEW
 
 from config.settings import settings  # NEW
-from db.schemas.blog_schemas import BlogPost  # NEW
+from db.schemas.blog_schemas import BlogPost, Comment  # NEW
 from db.schemas.captcha_schemas import Captcha
 from db.schemas.user_schemas import User
 
